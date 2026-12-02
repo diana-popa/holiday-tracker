@@ -2,4 +2,5 @@ appsettings.Development.json
 holidays.db
 bin/
 obj/
-.vs/
+.vs/holidays.db-shm
+holidays.db-wal
