@@ -1,6 +1,6 @@
-# 04 – Test report: Half-day holidays
+# Test report: Half-day holidays
 
-> SDLC stage 4 (Test). Slack tests excluded by user decision (`--filter "FullyQualifiedName!~Slack"`).
+> Playbook stage 4 (Test). Artifact: verification results. Slack tests excluded by user decision (`--filter "FullyQualifiedName!~Slack"`).
 
 ## Result
 **49 passed, 0 failed, 0 skipped** (MSTest, .NET 8, run from a clean copy; 19 of the 49 are new).

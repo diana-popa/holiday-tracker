@@ -1,6 +1,6 @@
-# 01 – Spec: Half-day holidays
+# Spec: Half-day holidays
 
-> SDLC stage 1 of 7 (Spec / Define). Method: AI-native SDLC loop – the human states intent, the AI drafts the spec, resolves ambiguity by asking, the human signs off.
+> Playbook stage 2 (Design), part 1: the spec. Method: the human states intent ([intent.md](intent.md)), the AI drafts the spec and resolves ambiguity by asking, the human signs off.
 > Status: **APPROVED by user (2026-12-02)**
 
 ## 1. Problem

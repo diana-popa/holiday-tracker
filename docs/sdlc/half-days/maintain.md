@@ -1,6 +1,6 @@
-# 07 – Retro (SIMULATED operate / learn stage)
+# Maintain (SIMULATED): Half-day holidays
 
-> **SIMULATED.** The app was not deployed and no real usage, telemetry or user feedback exists. Everything below is illustrative of what the Operate/Learn stage would produce in an automated loop.
+> Playbook stage 6 (Maintain). Normally the artifact is an incident record or a new `intent.md` that restarts the cycle; here the follow-up is [next-intent.md](next-intent.md) (draft). **SIMULATED.** The app was not deployed and no real usage, telemetry or user feedback exists. Everything under "Simulated signals" is illustrative of what this stage would produce in an automated loop.
 
 ## Simulated signals (illustrative, not real)
 - Hypothetical adoption: several team members use AM/PM within the first sprint.
@@ -16,7 +16,8 @@
 ## Learnings
 - Write acceptance criteria that map 1:1 to tests; it made the test report easy.
 - Schema changes without migrations need explicit idempotent upgrade code and a real-file test.
-- Keep the AI to a narrow scope boundary (Slack) and record the resulting side effects (finding 7 in the review).
+- Keep the AI to a narrow scope boundary (Slack) and record the resulting side effects (finding 7 in `deploy.md`).
+- Run the app and tests after every merge: unresolved conflict markers reached `origin/main` unnoticed.
 
 ## Follow-up backlog
 1. Slack: show AM/PM in notifications and weekly summary; don't notify when only the period changes.

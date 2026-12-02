@@ -1,6 +1,6 @@
-# 02 – Plan: Half-day holidays
+# Plan: Half-day holidays
 
-> SDLC stage 2 of 7 (Plan / Design). Status: **APPROVED by user (2026-12-02).**
+> Playbook stage 2 (Design), part 2: execution planning. Status: **APPROVED by user (2026-12-02).**
 
 ## 1. Current state (from reading the code)
 - `Holiday { Id, Person, Date(string yyyy-MM-dd) }`; uniqueness by (Person, Date) enforced in `HolidayStore.Add` (not in DB).
@@ -83,10 +83,10 @@ Order: T1 → T2 → T3 → T4 → T5 → T6 → T7, tests alongside T3–T6.
 - Manual smoke (build log): run app against a copy of the old DB, add AM/PM, verify calendar.
 
 ## 6. Definition of done
-All ACs in 01-spec met; non-Slack tests green; review (05) findings addressed; docs updated; deploy checklist (06) done; **no PR / push without a further explicit go-ahead**.
+All ACs in `spec.md` met; non-Slack tests green; review findings in `deploy.md` addressed; docs updated; local deploy checklist done; **no PR / push without a further explicit go-ahead**.
 
 ## 7. Deliverables after approval
-03-build-log, 04-test-report, 05-review, 06-deploy, 07-retro (clearly labelled SIMULATED), README.txt and `.github/copilot-instructions.md` updates.
+`build-log.md`, `test-report.md`, `deploy.md` (review, local deploy, rollback, draft PR), `maintain.md` (clearly labelled SIMULATED), README.txt and `.github/copilot-instructions.md` updates.
 
 ## 8. Decisions needing your confirmation
 1. Overlap computed server-side and returned as `overlaps` in GET (vs client-only).
