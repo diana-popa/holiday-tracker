@@ -20,7 +20,13 @@ public class HolidayController : ControllerBase
 
     [HttpGet]
     public IActionResult GetAll() =>
-    Ok(new { holidays = _store.GetAll(), team = _store.GetTeam() });
+    Ok(BuildResponse());
+
+    private object BuildResponse()
+    {
+        var holidays = _store.GetAll();
+        return new { holidays, team = _store.GetTeam(), overlaps = OverlapCalculator.GetOverlaps(holidays) };
+    }
 
     [HttpPost]
     public async Task<IActionResult> Add([FromBody] Holiday holiday)

@@ -18,9 +18,15 @@ public class HolidayStore
 
     public void Add(Holiday holiday)
     {
-        if (!_db.Holidays.Any(h => h.Person == holiday.Person && h.Date == holiday.Date))
+        var existing = _db.Holidays.FirstOrDefault(h => h.Person == holiday.Person && h.Date == holiday.Date);
+        if (existing == null)
         {
             _db.Holidays.Add(holiday);
+            _db.SaveChanges();
+        }
+        else if (existing.Period != holiday.Period)
+        {
+            existing.Period = holiday.Period;
             _db.SaveChanges();
         }
     }

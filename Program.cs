@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(o =>
+    o.JsonSerializerOptions.Converters.Add(
+        new System.Text.Json.Serialization.JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseSqlite("Data Source=holidays.db"));
 builder.Services.AddScoped<HolidayStore>();
@@ -17,6 +19,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    SchemaUpgrader.Upgrade(db);
 
     // Seed default team if empty
     var store = scope.ServiceProvider.GetRequiredService<HolidayStore>();

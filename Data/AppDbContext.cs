@@ -9,4 +9,13 @@ public class AppDbContext : DbContext
 
     public DbSet<Holiday> Holidays => Set<Holiday>();
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Holiday>()
+            .Property(h => h.Period)
+            .HasConversion<string>()
+            .HasMaxLength(4)
+            .HasDefaultValue(HolidayPeriod.Full);
+    }
 }

@@ -36,6 +36,52 @@ public class HolidayControllerTests
     }
 
     [TestMethod]
+    public async Task Add_WithPeriod_StoresPeriod_AndUpdateChangesIt()
+    {
+        var (controller, ctx) = CreateController();
+        await controller.Add(new Holiday { Person = "Alice", Date = "2026-05-04", Period = HolidayPeriod.AM });
+        Assert.AreEqual(HolidayPeriod.AM, ctx.Holidays.Single().Period);
+
+        await controller.Add(new Holiday { Person = "Alice", Date = "2026-05-04", Period = HolidayPeriod.PM });
+        Assert.AreEqual(1, ctx.Holidays.Count());
+        Assert.AreEqual(HolidayPeriod.PM, ctx.Holidays.Single().Period);
+    }
+
+    [TestMethod]
+    public void GetAll_ReturnsOverlaps_AmPmNotOverlapping_AmAmOverlapping()
+    {
+        var (controller, ctx) = CreateController();
+        ctx.Holidays.AddRange(
+            new Holiday { Person = "Alice", Date = "2026-05-04", Period = HolidayPeriod.AM },
+            new Holiday { Person = "Bob", Date = "2026-05-04", Period = HolidayPeriod.PM },
+            new Holiday { Person = "Alice", Date = "2026-05-05", Period = HolidayPeriod.AM },
+            new Holiday { Person = "Bob", Date = "2026-05-05", Period = HolidayPeriod.AM });
+        ctx.SaveChanges();
+
+        var value = ((OkObjectResult)controller.GetAll()).Value!;
+        var overlaps = (Dictionary<string, List<string>>)value.GetType().GetProperty("overlaps")!.GetValue(value)!;
+
+        Assert.IsFalse(overlaps.ContainsKey("2026-05-04"));
+        Assert.IsTrue(overlaps.ContainsKey("2026-05-05"));
+    }
+
+    [TestMethod]
+    public void Json_PeriodDeserialisation_DefaultsToFull_AndRejectsInvalid()
+    {
+        var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+        options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(allowIntegerValues: false));
+
+        var legacy = System.Text.Json.JsonSerializer.Deserialize<Holiday>("{\"person\":\"A\",\"date\":\"2026-05-04\"}", options)!;
+        Assert.AreEqual(HolidayPeriod.Full, legacy.Period);
+        Assert.AreEqual(HolidayPeriod.AM,
+            System.Text.Json.JsonSerializer.Deserialize<Holiday>("{\"period\":\"AM\"}", options)!.Period);
+        Assert.ThrowsException<System.Text.Json.JsonException>(() =>
+            System.Text.Json.JsonSerializer.Deserialize<Holiday>("{\"period\":\"Lunch\"}", options));
+        Assert.ThrowsException<System.Text.Json.JsonException>(() =>
+            System.Text.Json.JsonSerializer.Deserialize<Holiday>("{\"period\":1}", options));
+    }
+
+    [TestMethod]
     public async Task Add_ValidHoliday_ShouldReturnOk()
     {
         var (controller, _) = CreateController();
