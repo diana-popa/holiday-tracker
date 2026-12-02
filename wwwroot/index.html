@@ -832,29 +832,18 @@
                 const dow = (firstDay + d - 1) % 7;
                 const isWeekend = (dow === 0 || dow === 6);
                 const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
-                const people = getDayPeople(year, month, d);
                 const key = toKey(year, month, d);
                 const bh = bankHolidays[key] || [];
                 const dayHolidays = holidays.filter(h => h.date === key);
                 const dots = dayHolidays.slice(0, 4).map(h => `<span class="dot" style="background:${personColor(h.person)}" title="${h.person}${h.period !== 'Full' ? ' (' + h.period + ')' : ''}"></span>${h.period !== 'Full' ? `<span class="period-tag">${h.period}</span>` : ''}`).join('');
                 html += `<div class="day-cell ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''} ${bh.length ? 'bank-holiday' : ''}"
-<<<<<<< HEAD
                      ${!isWeekend ? `onclick="toggleDay(${year},${month},${d})"` : ''}
-                     ${bh.length ? `title="${bh.join(', ')}"` : ''}>
+                     onmouseleave="hideTooltip()">
                     <span class="day-num">${d}</span>
-                    ${bh.length ? `<div style="font-size:10px;color:#6BCB77;margin-top:2px;line-height:1.4">${bh.join('<br>')}</div>` : ''}
+                    ${bh.length ? `<div style="font-size:10px;color:#6BCB77;margin-top:2px;line-height:1.4">` + bh.join('<br>') + `</div>` : ''}
                     <div class="dots">${dots}</div>
                     ${overlapMap[key] ? '<div class="overlap-dot"></div>' : ''}
                     </div>`;
-=======
-                ${!isWeekend ? `onclick="toggleDay(${year},${month},${d})"` : ''}
-                onmouseleave="hideTooltip()">
-                <span class="day-num">${d}</span>
-                ${bh.length ? `<div style="font-size:10px;color:#6BCB77;margin-top:2px;line-height:1.4">` + bh.join('<br>') + `</div>` : ''}
-                <div class="dots">${dots}</div>
-                ${people.length > 1 ? '<div class="overlap-dot"></div>' : ''}
-                </div>`;
->>>>>>> 96c391b7db3e4d3b9327c9e01f6b5709326b8acc
             }
 
             const emptyState = holidays.length === 0
