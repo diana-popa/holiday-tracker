@@ -4,3 +4,4 @@ bin/
 obj/
 .vs/holidays.db-shm
 holidays.db-wal
+.vs/
