@@ -108,6 +108,8 @@
                 font-size: 20px;
             }
 
+            .cal-nav button.today-btn { width: auto; font-size: 14px; padding: 0 20px; color: #aaa; }
+
             .cal-nav h2 {
                 font-size: 22px;
                 min-width: 200px;
@@ -415,9 +417,72 @@
             max-width: 200px;
         }
 
+         .custom-tooltip {
+        position: fixed;
+        background: #2a2a3e;
+        border: 1px solid #3a3a4e;
+        border-radius: 8px;
+        padding: 8px 12px;
+        z-index: 300;
+        pointer-events: none;
+        font-size: 12px;
+        color: #ddd;
+        line-height: 1.8;
+        box-shadow: 0 4px 12px #00000066;
+        display: none;
+        max-width: 220px;
+        }
+
+        @media (max-width: 600px) {
+        header { flex-direction: column; gap: 10px; align-items: flex-start; }
+        .tabs { width: 100%; display: flex; justify-content: space-between; }
+        .tabs button { font-size: 11px; padding: 6px 8px; }
+        .person-bar { gap: 8px; }
+        .person-bar label { display: none; }
+        .chip { padding: 4px 10px; font-size: 12px; }
+        .hint { display: none; }
+        .cal-nav h2 { font-size: 16px; min-width: 150px; }
+        .day-header { font-size: 9px; padding: 4px 0; }
+        .day-cell { min-height: 48px; padding: 4px; }
+        .day-num { font-size: 11px; }
+        .dot { width: 7px; height: 7px; }
+        .overlap-dot { width: 5px; height: 5px; }
+        .day-cell div[style*="font-size:10px"] { display: none; }
+        .legend { gap: 8px; }
+        .legend-item { font-size: 11px; }
+        .view { padding: 12px; }
+        .calWrap, .cal-wrap { padding: 12px; }
+        .overlap-alert { font-size: 11px; }
+        .overlap-badge { font-size: 10px; }
+        .person-block-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+        .day-tags { gap: 6px; }
+        .day-tag { font-size: 12px; padding: 3px 8px; }
+        .add-row { flex-direction: column; }
+        .add-btn { width: 100%; padding: 10px; }
+        input { width: 100%; }
+        }
+
+        @media print {
+        header, .person-bar, .tabs, .cal-nav button, #help-toggle { display: none !important; }
+        body { background: #fff; color: #000; }
+        .day-cell { border: 1px solid #ddd; background: #fff !important; }
+        .day-num { color: #000; }
+        .bank-holiday { background: #f0fff0 !important; }
+        .weekend { background: #f9f9f9 !important; opacity: 1 !important; }
+        .today { border: 2px solid #4D96FF !important; }
+        .overlap-dot { background: #ff0000; }
+        .view { display: none !important; }
+        #calendar { display: block !important; padding: 0; }
+        .legend-name { color: #000; }
+        .legend-count { color: #555; }
+        }
+
     </style>
 </head>
 <body>
+
+    <div id="custom-tooltip" class="custom-tooltip"></div>
+
     <!-- First visit modal -->
     <div id="welcome-modal" style="display:none;position:fixed;inset:0;background:#00000088;z-index:200;align-items:center;justify-content:center">
         <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:12px;padding:28px;max-width:420px;width:90%">
@@ -431,20 +496,20 @@
                 <p>5️⃣ <strong style="color:#fff">Red dot</strong> on a day means overlap with a colleague (same half-day or full day)</p>
                 <p>Pick <strong style="color:#fff">Full day / AM / PM</strong> next to your name to log a half-day</p>
                 <p style="margin-top:10px">6️⃣ Use <strong style="color:#fff">⚙️ Team</strong> to add or remove team members</p>
-                <p style="margin-top:10px;color:#888;font-size:13px">🗓 Bank holidays for 🇬🇧 UK, 🇷🇴 Romania and 🇮🇳 India are shown automatically on the calendar in green.</p>
+                <p style="margin-top:10px;color:#888;font-size:13px">🗓 Bank holidays for <span style='font-size:9px;background:#4D96FF;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>GB</span> UK, <span style='font-size:9px;background:#6BCB77;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>RO</span> Romania and <span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> India are shown automatically on the calendar in green.</p>
             </div>
             <button onclick="closeWelcome()" style="margin-top:20px;background:#4D96FF;border:none;color:#fff;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600;width:100%">Got it!</button>
         </div>
     </div>
-    <header>
-        <h1>🏖 Team Holidays</h1>
-        <div class="tabs">
-            <button class="active" onclick="switchView('calendar')">📅 Calendar</button>
-            <button onclick="switchView('list')">📋 List</button>
-            <button onclick="switchView('settings')">⚙️ Team</button>
-            <button onclick="switchView('about')">ℹ️ About</button>
-        </div>
-    </header>
+   <header>
+  <h1>🏖 Team Holidays</h1>
+  <div class="tabs">
+    <button class="active" onclick="switchView('calendar')">📅 Calendar</button>
+    <button onclick="switchView('list')">📋 List</button>
+    <button onclick="switchView('settings')">⚙️ Team</button>
+    <button onclick="switchView('about')">ℹ️ About</button>
+  </div>
+</header>
 
     <div class="person-bar">
         <label>Who are you?</label>
@@ -459,9 +524,10 @@
 
     <div id="calendar" class="view active">
         <div class="cal-nav">
-            <button onclick="prevMonth()">‹</button>
-            <h2 id="cal-title"></h2>
-            <button onclick="nextMonth()">›</button>
+        <button onclick="prevMonth()">‹</button>
+        <h2 id="cal-title"></h2>
+        <button onclick="nextMonth()">›</button>
+        <button class="today-btn" onclick="goToToday()">Today</button>
         </div>
         <div id="overlap-alert" class="overlap-alert" style="display:none"></div>
         <div class="grid" id="cal-grid"></div>
@@ -473,58 +539,115 @@
         <div id="list-content"></div>
     </div>
 
-    <div id="about" class="view" style="max-width:680px">
-        <h2>About This App</h2>
-        <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
-            <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">🔍 The Problem</h3>
-            <p style="color:#bbb;font-size:14px;line-height:1.7">Small scrum teams within larger organisations often lack a simple way to track holidays at team level. Company-wide tools like Workday operate at a broader organisational level and don't give a scrum team instant visibility of who is off and when. As a workaround, teams resort to manually maintaining a shared list in a Slack tab — which is error prone, hard to read, and gives no visual indication of overlaps that could impact sprint planning and day to day collaboration.</p>
-        </div>
+    <div id="about" class="view" style="max-width:1100px">
+  <h2>About This App</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+    
+    <!-- Left column -->
+    <div>
+      <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
+        <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">🔍 The Problem</h3>
+        <p style="color:#bbb;font-size:14px;line-height:1.7">Small scrum teams within larger organisations often lack a simple way to track holidays at team level. Company-wide tools like Workday operate at a broader organisational level and don't give a scrum team instant visibility of who is off and when. As a workaround, teams resort to manually maintaining a shared list in a Slack tab — which is error prone, hard to read, and gives no visual indication of overlaps that could impact sprint planning and day to day collaboration.</p>
+      </div>
 
-        <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
-            <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">💡 The Solution</h3>
-            <p style="color:#bbb;font-size:14px;line-height:1.7">Team Holiday Tracker is a lightweight internal web app built specifically for a small scrum team. It gives the team a shared calendar view of all holidays, automatically highlights days where multiple people are off simultaneously, and integrates with Slack to keep the team informed without any extra effort. Bank holidays for UK, Romania and India are displayed automatically so the team always has full context when planning. No installation required — just a browser and a link.</p>
-        </div>
+      <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
+        <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">💡 The Solution</h3>
+        <p style="color:#bbb;font-size:14px;line-height:1.7">Team Holiday Tracker is a lightweight internal web app built specifically for a small scrum team. It gives the team a shared calendar view of all holidays, automatically highlights days where multiple people are off simultaneously, and integrates with Slack to keep the team informed without any extra effort. Bank holidays for UK, Romania and India are displayed automatically so the team always has full context when planning. No installation required — just a browser and a link.</p>
+      </div>
 
-        <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
-            <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">✨ Key Features</h3>
-            <ul style="color:#bbb;font-size:14px;line-height:2;padding-left:20px">
-                <li>Calendar view with colour coded holidays per person</li>
-                <li>Overlap detection with red indicator and summary banner</li>
-                <li>Bank holidays for 🇬🇧 UK, 🇷🇴 Romania and 🇮🇳 India shown automatically</li>
-                <li>Slack notifications on holiday addition and weekly Monday summary</li>
-                <li>Team management — add or remove members via the settings tab</li>
-                <li>Data persistence — holidays survive app restarts</li>
-                <li>No individual logins required</li>
-            </ul>
-        </div>
+      <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
+        <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">✨ Key Features</h3>
+        <ul style="color:#bbb;font-size:14px;line-height:2;padding-left:20px">
+          <li>Calendar view with colour coded holidays per person</li>
+          <li>Overlap detection with red indicator and summary banner</li>
+          <li>Bank holidays for UK, Romania and India shown automatically</li>
+          <li>Slack notifications on holiday addition and weekly Monday summary</li>
+          <li>Team management — add or remove members via the settings tab</li>
+          <li>CSV export and print friendly calendar view</li>
+          <li>Keyboard navigation — left and right arrow keys to change months</li>
+          <li>Mobile responsive layout</li>
+          <li>Data persistence — holidays survive app restarts</li>
+          <li>No individual logins required</li>
+        </ul>
+      </div>
 
-        <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
-            <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">🛠 Tech Stack</h3>
-            <ul style="color:#bbb;font-size:14px;line-height:2;padding-left:20px">
-                <li>Backend: ASP.NET Core 8 (C#)</li>
-                <li>Database: SQLite via Entity Framework Core</li>
-                <li>Frontend: Vanilla HTML, CSS and JavaScript</li>
-                <li>Notifications: Slack Incoming Webhooks</li>
-                <li>Bank Holidays: Nager.Date API and hardcoded Indian holidays</li>
-                <li>Testing: MSTest — 33 unit tests</li>
-                <li>Hosting: Railway (Docker)</li>
-                <li>Source Control: GitHub (private)</li>
-            </ul>
-        </div>
+      <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
+        <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">🛠 Tech Stack</h3>
+        <ul style="color:#bbb;font-size:14px;line-height:2;padding-left:20px">
+          <li>Backend: ASP.NET Core 8 (C#)</li>
+          <li>Database: SQLite via Entity Framework Core</li>
+          <li>Frontend: Vanilla HTML, CSS and JavaScript</li>
+          <li>Notifications: Slack Incoming Webhooks</li>
+          <li>Bank Holidays: Nager.Date API (UK, Romania) and hardcoded Indian holidays</li>
+          <li>Testing: MSTest — 33 unit tests covering data, service and controller layers</li>
+          <li>Hosting: Railway (Docker)</li>
+          <li>Source Control: GitHub (private)</li>
+        </ul>
+      </div>
 
-        <div style="background:#1a1a2e;border-radius:10px;padding:20px">
-            <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">🚀 Planned Next Steps</h3>
-            <ul style="color:#bbb;font-size:14px;line-height:2;padding-left:20px">
-                <li>Migrate to Azure App Service and Azure SQL</li>
-                <li>Add individual logins with role based access</li>
-                <li>Secure secrets via Azure Key Vault</li>
-                <li>Persistent shared database to replace SQLite</li>
-            </ul>
-        </div>
-
-        <p style="color:#555;font-size:12px;margin-top:16px;text-align:center">Built with Claude · Vibecoded for a scrum team 🏖</p>
+      <div style="background:#1a1a2e;border-radius:10px;padding:20px;margin-bottom:16px">
+        <h3 style="color:#4D96FF;font-size:15px;margin-bottom:10px">🚀 Planned Next Steps</h3>
+        <ul style="color:#bbb;font-size:14px;line-height:2;padding-left:20px">
+          <li>Migrate to Azure App Service and Azure SQL for proper company infrastructure</li>
+          <li>Add individual logins with role based access — Member and Admin roles</li>
+          <li>Secure secrets via Azure Key Vault</li>
+          <li>Persistent shared database to replace SQLite</li>
+          <li>Frontend integration tests via Playwright</li>
+        </ul>
+      </div>
     </div>
 
+    <!-- Right column — Roadmap -->
+    <div style="position:sticky;top:20px">
+      <div style="background:#13131f;border:1px solid #2a2a3e;border-radius:10px;padding:20px">
+        <h3 style="color:#4D96FF;font-size:15px;margin-bottom:16px">🗺 Roadmap</h3>
+        <p style="color:#bbb;font-size:13px;line-height:1.7;margin-bottom:16px">This app is the first part of a broader project aimed at giving scrum teams better visibility and control over their capacity — from holiday tracking through to full sprint intelligence.</p>
+
+        <div style="border-left:3px solid #4D96FF;padding-left:14px;margin-bottom:16px">
+          <p style="color:#fff;font-size:13px;font-weight:700;margin-bottom:4px">Phase 1 — Holiday Visibility ✅ Current</p>
+          <p style="color:#bbb;font-size:12px;line-height:1.6">Calendar view, overlap detection, Slack integration, bank holidays, CSV export and print view. Deployed and in use by the team.</p>
+        </div>
+
+        <div style="border-left:3px solid #FFD93D;padding-left:14px;margin-bottom:16px">
+          <p style="color:#fff;font-size:13px;font-weight:700;margin-bottom:4px">Phase 2 — Access Control & Infrastructure</p>
+          <p style="color:#bbb;font-size:12px;line-height:1.6">Individual logins with Member and Admin roles. Migration to Azure App Service and Azure SQL. Secrets management via Azure Key Vault. Playwright frontend tests.</p>
+        </div>
+
+        <div style="border-left:3px solid #6BCB77;padding-left:14px;margin-bottom:16px">
+          <p style="color:#fff;font-size:13px;font-weight:700;margin-bottom:4px">Phase 3 — Jira Integration</p>
+          <p style="color:#bbb;font-size:12px;line-height:1.6;margin-bottom:6px">Connect holiday data directly into Jira:</p>
+          <ul style="color:#bbb;font-size:12px;line-height:1.8;padding-left:16px">
+            <li>Automatically reduce sprint capacity based on days off</li>
+            <li>Update team velocity forecast</li>
+            <li>Surface impacted stories where assignee is off during due date</li>
+            <li>Highlight understaffed sprints</li>
+            <li>Warn when key story owners are absent</li>
+            <li>Post automatic Jira comments on affected tickets</li>
+          </ul>
+        </div>
+
+        <div style="border-left:3px solid #FF6FC8;padding-left:14px;margin-bottom:16px">
+          <p style="color:#fff;font-size:13px;font-weight:700;margin-bottom:4px">Phase 4 — Dependency & Impact Analysis</p>
+          <p style="color:#bbb;font-size:12px;line-height:1.6">Analyse story dependencies and identify cascading risks. If a key person is off and owns a blocker story, flag downstream stories at risk — closing the full circle from leave to delivery impact.</p>
+        </div>
+
+        <div style="border-left:3px solid #FF6B6B;padding-left:14px">
+          <p style="color:#fff;font-size:13px;font-weight:700;margin-bottom:4px">Phase 5 — Team Capacity Dashboard</p>
+          <p style="color:#bbb;font-size:12px;line-height:1.6;margin-bottom:6px">A unified dashboard with five views:</p>
+          <ul style="color:#bbb;font-size:12px;line-height:1.8;padding-left:16px">
+            <li><strong style="color:#fff">Capacity Heatmap</strong> — team availability day by day</li>
+            <li><strong style="color:#fff">Leave Forecast</strong> — holidays plotted against sprint boundaries</li>
+            <li><strong style="color:#fff">Velocity Impact</strong> — projected velocity adjusted for leave</li>
+            <li><strong style="color:#fff">Leave Concentration</strong> — periods of high simultaneous absence</li>
+            <li><strong style="color:#fff">Risk Calendar</strong> — holidays, sprints and milestones in one view</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p style="color:#555;font-size:12px;margin-top:16px;text-align:center">Built with Claude · Vibecoded for a scrum team 🏖</p>
+</div>
     <div id="settings" class="view">
         <h2>Manage Team</h2>
         <div class="team-list" id="team-list"></div>
@@ -538,44 +661,44 @@
     <script>
         const INDIA_HOLIDAYS = {
             // 2026
-            "2026-01-26": "🇮🇳 Republic Day",
-            "2026-03-20": "🇮🇳 Holi",
-            "2026-04-02": "🇮🇳 Good Friday",
-            "2026-04-14": "🇮🇳 Dr. Ambedkar Jayanti",
-            "2026-04-30": "🇮🇳 Eid ul-Fitr",
-            "2026-07-07": "🇮🇳 Eid ul-Adha",
-            "2026-08-15": "🇮🇳 Independence Day",
-            "2026-08-29": "🇮🇳 Janmashtami",
-            "2026-10-02": "🇮🇳 Gandhi Jayanti",
-            "2026-10-20": "🇮🇳 Dussehra",
-            "2026-11-09": "🇮🇳 Diwali",
-            "2026-12-25": "🇮🇳 Christmas Day",
+            "2026-01-26": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Republic Day",
+            "2026-03-20": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Holi",
+            "2026-04-02": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Good Friday",
+            "2026-04-14": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Dr. Ambedkar Jayanti",
+            "2026-04-30": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Eid ul-Fitr",
+            "2026-07-07": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Eid ul-Adha",
+            "2026-08-15": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Independence Day",
+            "2026-08-29": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Janmashtami",
+            "2026-10-02": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Gandhi Jayanti",
+            "2026-10-20": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Dussehra",
+            "2026-11-09": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Diwali",
+            "2026-12-25": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Christmas Day",
             // 2027
-            "2027-01-26": "🇮🇳 Republic Day",
-            "2027-03-10": "🇮🇳 Holi",
-            "2027-03-26": "🇮🇳 Good Friday",
-            "2027-04-14": "🇮🇳 Dr. Ambedkar Jayanti",
-            "2027-04-19": "🇮🇳 Eid ul-Fitr",
-            "2027-06-27": "🇮🇳 Eid ul-Adha",
-            "2027-08-15": "🇮🇳 Independence Day",
-            "2027-08-18": "🇮🇳 Janmashtami",
-            "2027-10-02": "🇮🇳 Gandhi Jayanti",
-            "2027-10-09": "🇮🇳 Dussehra",
-            "2027-10-29": "🇮🇳 Diwali",
-            "2027-12-25": "🇮🇳 Christmas Day",
+            "2027-01-26": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Republic Day",
+            "2027-03-10": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Holi",
+            "2027-03-26": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Good Friday",
+            "2027-04-14": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Dr. Ambedkar Jayanti",
+            "2027-04-19": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Eid ul-Fitr",
+            "2027-06-27": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Eid ul-Adha",
+            "2027-08-15": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Independence Day",
+            "2027-08-18": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Janmashtami",
+            "2027-10-02": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Gandhi Jayanti",
+            "2027-10-09": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Dussehra",
+            "2027-10-29": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Diwali",
+            "2027-12-25": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Christmas Day",
             // 2028
-            "2028-01-26": "🇮🇳 Republic Day",
-            "2028-02-28": "🇮🇳 Holi",
-            "2028-04-13": "🇮🇳 Good Friday",
-            "2028-04-14": "🇮🇳 Dr. Ambedkar Jayanti",
-            "2028-04-07": "🇮🇳 Eid ul-Fitr",
-            "2028-06-15": "🇮🇳 Eid ul-Adha",
-            "2028-08-15": "🇮🇳 Independence Day",
-            "2028-09-06": "🇮🇳 Janmashtami",
-            "2028-10-02": "🇮🇳 Gandhi Jayanti",
-            "2028-10-26": "🇮🇳 Dussehra",
-            "2028-11-15": "🇮🇳 Diwali",
-            "2028-12-25": "🇮🇳 Christmas Day"
+            "2028-01-26": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Republic Day",
+            "2028-02-28": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Holi",
+            "2028-04-13": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Good Friday",
+            "2028-04-14": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Dr. Ambedkar Jayanti",
+            "2028-04-07": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Eid ul-Fitr",
+            "2028-06-15": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Eid ul-Adha",
+            "2028-08-15": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Independence Day",
+            "2028-09-06": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Janmashtami",
+            "2028-10-02": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Gandhi Jayanti",
+            "2028-10-26": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Dussehra",
+            "2028-11-15": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Diwali",
+            "2028-12-25": "<span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> Christmas Day"
         };
         let bankHolidays = {}; // { "YYYY-MM-DD": ["🇬🇧 Christmas Day", "🇷🇴 Craciun"] }
         const COLORS = ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6BCB77", "#4D96FF", "#FF6FC8", "#F4A261", "#A8DADC", "#E63946", "#2EC4B6", "#CBAC88", "#9B5DE5"];
@@ -715,6 +838,7 @@
                 const dayHolidays = holidays.filter(h => h.date === key);
                 const dots = dayHolidays.slice(0, 4).map(h => `<span class="dot" style="background:${personColor(h.person)}" title="${h.person}${h.period !== 'Full' ? ' (' + h.period + ')' : ''}"></span>${h.period !== 'Full' ? `<span class="period-tag">${h.period}</span>` : ''}`).join('');
                 html += `<div class="day-cell ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''} ${bh.length ? 'bank-holiday' : ''}"
+<<<<<<< HEAD
                      ${!isWeekend ? `onclick="toggleDay(${year},${month},${d})"` : ''}
                      ${bh.length ? `title="${bh.join(', ')}"` : ''}>
                     <span class="day-num">${d}</span>
@@ -722,6 +846,15 @@
                     <div class="dots">${dots}</div>
                     ${overlapMap[key] ? '<div class="overlap-dot"></div>' : ''}
                     </div>`;
+=======
+                ${!isWeekend ? `onclick="toggleDay(${year},${month},${d})"` : ''}
+                onmouseleave="hideTooltip()">
+                <span class="day-num">${d}</span>
+                ${bh.length ? `<div style="font-size:10px;color:#6BCB77;margin-top:2px;line-height:1.4">` + bh.join('<br>') + `</div>` : ''}
+                <div class="dots">${dots}</div>
+                ${people.length > 1 ? '<div class="overlap-dot"></div>' : ''}
+                </div>`;
+>>>>>>> 96c391b7db3e4d3b9327c9e01f6b5709326b8acc
             }
 
             const emptyState = holidays.length === 0
@@ -730,6 +863,19 @@
                      </div>`
                 : '';
             document.getElementById('cal-grid').innerHTML = html + emptyState;
+
+            document.querySelectorAll('.day-cell').forEach((cell) => {
+            const dayNum = cell.querySelector('.day-num');
+            if (!dayNum) return;
+            const d = parseInt(dayNum.textContent);
+            if (isNaN(d)) return;
+            const people = getDayPeople(year, month, d);
+            const key = toKey(year, month, d);
+            const bh = bankHolidays[key] || [];
+            if (people.length || bh.length) {
+                cell.addEventListener('mouseenter', (e) => showTooltip(e, people, bh));
+            }
+            });
 
             // Legend
             const bhCount = Object.keys(bankHolidays).filter(k => {
@@ -796,7 +942,7 @@
             document.getElementById('welcome-modal').style.display = 'flex';
         }
 
-        const COUNTRY_FLAGS = { RO: '🇷🇴', GB: '🇬🇧', IN: '🇮🇳' };
+        const COUNTRY_FLAGS = { RO: '<span style="font-size:9px;background:#6BCB77;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px">RO</span>', GB: '<span style="font-size:9px;background:#4D96FF;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px">GB</span>' };
 
         async function loadBankHolidays(yearToLoad) {
             const year = yearToLoad || new Date().getFullYear();
@@ -823,6 +969,61 @@
                 }
             }));
         }
+        document.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT') return;
+        if (e.key === 'ArrowLeft') prevMonth();
+        if (e.key === 'ArrowRight') nextMonth();
+        });
+        function showTooltip(e, people, bh) {
+        const lines = [
+                        ...people.map(p => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${personColor(p)};margin-right:6px"></span>${p}`),
+                        ...bh
+                    ];
+                    if (!lines.length) return;
+                    const t = document.getElementById('custom-tooltip');
+                    t.innerHTML = lines.join('<br>');
+                    t.style.left = (e.clientX + 12) + 'px';
+                    t.style.top = (e.clientY - 10) + 'px';
+                    t.style.display = 'block';
+                    }
+
+                    function hideTooltip() {
+                    document.getElementById('custom-tooltip').style.display = 'none';
+                    }   
+                    
+        function printCalendar() {
+        window.print();
+        }
+
+        function exportCSV() {
+        if (holidays.length === 0) {
+            alert('No holidays to export.');
+            return;
+        }
+
+        const rows = [['Person', 'Date', 'Day']];
+        const sorted = [...holidays].sort((a, b) => a.date.localeCompare(b.date));
+        
+        sorted.forEach(h => {
+            const date = new Date(h.date);
+            const day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][date.getDay()];
+            rows.push([h.person, h.date, day]);
+        });
+
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `team-holidays-${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        }
+        function goToToday() {
+        year = today.getFullYear();
+        month = today.getMonth();
+        loadBankHolidays(year).then(renderCalendar);
+        }
 
         load();
     </script>
@@ -840,8 +1041,13 @@
             <p>Pick <strong style="color:#fff">Full day / AM / PM</strong> next to your name to log a half-day</p>
             <p>6️⃣ Use <strong style="color:#fff">⚙️ Team</strong> tab to add or remove team members</p>
             <p>7️⃣ Use <strong style="color:#fff">📋 List</strong> tab to see all holidays and remove individual days</p>
-            <p style="margin-top:8px;color:#888">🗓 Bank holidays for 🇬🇧 UK, 🇷🇴 Romania and 🇮🇳 India are shown automatically in green on the calendar.</p>
+            <p style="margin-top:8px;color:#888">🗓 Bank holidays for <span style='font-size:9px;background:#4D96FF;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>GB</span> UK, <span style='font-size:9px;background:#6BCB77;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>RO</span> Romania and <span style='font-size:9px;background:#F4A261;color:#000;padding:1px 3px;border-radius:3px;margin-right:3px'>IN</span> India are shown automatically in green on the calendar.</p>
         </div>
     </div>
+<div style="position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:100">
+  <button onclick="exportCSV()" style="background:#2a2a3e;border:1px solid #3a3a4e;color:#aaa;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;box-shadow:0 2px 8px #00000066">⬇ CSV</button>
+  <button onclick="printCalendar()" style="background:#2a2a3e;border:1px solid #3a3a4e;color:#aaa;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;box-shadow:0 2px 8px #00000066">🖨 Print</button>
+</div>
+
 </body>
 </html>
