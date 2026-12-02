@@ -1,6 +1,6 @@
 # Half-day holidays: executive summary
 
-**What:** Team Holiday Tracker let people mark a whole day off only. We added **Full / AM / PM** per day, and ran the work through the seven stages of an AI-native software lifecycle, keeping a document for each stage. It is an experiment to illustrate the process, run **locally only** (no deployment, nothing pushed).
+**What:** Team Holiday Tracker let people mark a whole day off only. We added **Full / AM / PM** per day, and ran the work through the seven stages of an AI-native software lifecycle, keeping a document for each stage. It is an experiment to illustrate the process, run **locally only** (no deployment, nothing pushed). The original request, purpose and constraints are in [00-intent.md](00-intent.md).
 
 ## What changed for users
 - Pick Full day, AM or PM before clicking a day; AM/PM tags appear on the calendar and in the list.
